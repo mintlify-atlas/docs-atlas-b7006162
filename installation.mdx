@@ -1,0 +1,195 @@
+---
+title: "Installation"
+description: "Build Prismic's Avatar Search App from source on Windows, Linux, or macOS."
+---
+
+## System requirements
+
+| Requirement | Minimum |
+|-------------|--------|
+| Rust toolchain | 1.70 or later |
+| Operating system | Windows 10+, Ubuntu 20.04+, macOS 12+ |
+| Disk space | ~500 MB (source + build artifacts + avatar databases) |
+| RAM | 256 MB minimum; 512 MB recommended |
+| Internet | Required for initial database download |
+
+## Platform setup
+
+Install the Rust toolchain first, then install the platform-specific system dependencies below.
+
+```bash
+# Install Rust (all platforms — Linux/macOS)
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+On Windows, download and run the `rustup-init.exe` installer from [rustup.rs](https://rustup.rs/).
+
+<Tabs>
+  <Tab title="Windows">
+    <Warning>
+      Rust on Windows requires the **Visual Studio Build Tools** with the "Desktop development with C++" workload. Without them, `cargo build` will fail with a linker error.
+    </Warning>
+
+    Install the build tools using `winget`:
+
+    ```bash
+    winget install Microsoft.VisualStudio.2022.BuildTools
+    ```
+
+    During installation, select the **Desktop development with C++** workload. This includes the MSVC compiler and Windows SDK that Rust's linker requires.
+
+    Alternatively, download the installer directly from [visualstudio.microsoft.com](https://visualstudio.microsoft.com/visual-cpp-build-tools/).
+  </Tab>
+
+  <Tab title="Linux">
+    Install the compiler toolchain and OpenSSL development headers. The exact packages vary by distribution:
+
+    <CodeGroup>
+
+    ```bash Ubuntu / Debian
+    sudo apt update
+    sudo apt install build-essential pkg-config libssl-dev
+    ```
+
+    ```bash Fedora
+    sudo dnf install gcc gcc-c++ pkg-config openssl-devel
+    ```
+
+    ```bash Arch Linux
+    sudo pacman -S base-devel pkg-config openssl
+    ```
+
+    </CodeGroup>
+  </Tab>
+
+  <Tab title="macOS">
+    Install the Xcode Command Line Tools, which provide `clang` and the macOS SDK:
+
+    ```bash
+    xcode-select --install
+    ```
+
+    If you use Homebrew, you can also install Rust through it:
+
+    ```bash
+    brew install rust
+    ```
+
+    Note that `brew install rust` installs a Homebrew-managed Rust rather than `rustup`. For easier toolchain management (updating, adding targets), `rustup` is recommended.
+  </Tab>
+</Tabs>
+
+## Compilation
+
+Navigate to the `prismic_avatar_search/` subdirectory — this is where `Cargo.toml` lives.
+
+### Method 1: Release build (recommended)
+
+Compiles with full optimizations. Use this for normal usage.
+
+```bash
+cargo run --release
+```
+
+To compile without immediately launching the app:
+
+```bash
+cargo build --release
+```
+
+### Method 2: Development build
+
+Faster to compile, but the resulting binary is slower. Use this when iterating on the source code.
+
+```bash
+cargo run
+```
+
+Or to compile only:
+
+```bash
+cargo build
+```
+
+## Binary location
+
+After a successful build, the compiled binary is placed in the `target/` directory:
+
+<CodeGroup>
+
+```text Windows
+target\release\prismic_avatar_search.exe
+```
+
+```text Linux / macOS
+target/release/prismic_avatar_search
+```
+
+</CodeGroup>
+
+You can copy this binary anywhere on your system and run it directly — it has no runtime dependencies beyond the files it creates in its working directory (`cache/` and `config.json`).
+
+## Dependencies
+
+All dependencies are managed by Cargo and downloaded automatically during the first build. You do not need to install them manually.
+
+| Crate | Version | Purpose |
+|-------|---------|--------|
+| `eframe` | 0.26 | Native window and event loop (egui host) |
+| `egui_extras` | 0.26 | Additional egui widgets (image rendering) |
+| `reqwest` | 0.11 | HTTP client for VRChat API and database downloads |
+| `serde` | 1.0 | Serialization/deserialization framework |
+| `serde_json` | 1.0 | JSON encoding and decoding |
+| `flume` | 0.11 | Multi-producer, multi-consumer channels for thread communication |
+| `image` | 0.25 | PNG and JPEG decoding for avatar thumbnails |
+| `regex` | 1.11 | Pattern matching for avatar search |
+| `anyhow` | 1.0 | Flexible error handling |
+| `thiserror` | 1.0 | Derive macros for typed errors |
+| `env_logger` | 0.11 | Log output controlled by `RUST_LOG` environment variable |
+| `log` | 0.4 | Logging facade used throughout the codebase |
+| `open` | 5.1 | Opens avatar URLs in the system browser |
+| `chrono` | 0.4 | Date and time utilities |
+
+## Environment variables
+
+### `RUST_LOG`
+
+Controls log output verbosity. Set it before running the app:
+
+<CodeGroup>
+
+```bash Linux / macOS
+export RUST_LOG=debug
+cargo run --release
+```
+
+```bash Windows (Command Prompt)
+set RUST_LOG=debug
+cargo run --release
+```
+
+```bash Windows (PowerShell)
+$env:RUST_LOG = "debug"
+cargo run --release
+```
+
+</CodeGroup>
+
+Common values: `error`, `warn`, `info`, `debug`, `trace`. Use `debug` when investigating unexpected behavior or reporting issues.
+
+## Troubleshooting compilation
+
+If the build fails, try the following:
+
+```bash
+# Update the Rust toolchain to the latest stable version
+rustup update
+
+# Clear the build cache and recompile from scratch
+cargo clean
+cargo build --release
+```
+
+For Windows linker errors, confirm that the **Visual Studio Build Tools** are installed with the C++ workload selected. Re-run the VS installer and add the workload if it is missing.
+
+For Linux OpenSSL errors (`Could not find directory of OpenSSL installation`), ensure `libssl-dev` (Debian/Ubuntu) or `openssl-devel` (Fedora) is installed.

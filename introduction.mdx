@@ -1,0 +1,79 @@
+---
+title: "Introduction"
+description: "A high-performance Rust desktop application for browsing, searching, and managing VRChat avatars."
+---
+
+# Prismic's Avatar Search App
+
+Prismic's Avatar Search App is a unified desktop application written in Rust that lets you download, browse, search, and manage VRChat avatars. It combines three core modules — database downloading, VRChat authentication, and a full-featured avatar browser — into a single native executable.
+
+Originally written in Python, the application was rewritten in Rust for dramatically improved performance: 10x faster database processing, 70% less memory usage, and near-instant search across millions of avatars.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get up and running in under 5 minutes
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Build from source on Windows, Linux, or macOS
+  </Card>
+  <Card title="Avatar Browser" icon="images" href="/features/avatar-browser">
+    Browse and search millions of VRChat avatars
+  </Card>
+  <Card title="Database Management" icon="database" href="/features/database-management">
+    Automatic PC, Quest, and iOS database downloads
+  </Card>
+</CardGroup>
+
+## What it does
+
+The app guides you through a three-step initialization flow on first launch, then gives you free access to all modules:
+
+1. **Database Downloader** — Downloads and processes the Prismic avatar database (PC, Quest, and iOS variants) into a local JSON cache for fast searching.
+2. **Login** — Authenticates with the VRChat API using your credentials, with full 2FA support. Saves an auth cookie so you stay logged in across sessions.
+3. **Avatar Browser** — A visual grid of avatars with advanced search (name, description, author, tags), platform filtering, and one-click avatar equip via the VRChat API.
+
+## Performance at a glance
+
+| Metric | Python version | Rust version | Improvement |
+|--------|---------------|-------------|-------------|
+| Database processing | ~30s | ~3s | **10x faster** |
+| Memory usage | ~500 MB | ~150 MB | **70% reduction** |
+| Search | ~2s | ~0.2s | **10x faster** |
+| Startup time | ~5s | ~1s | **5x faster** |
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Multi-platform avatars" icon="layer-group">
+    Browse PC, Quest, and iOS avatar databases from a single interface
+  </Card>
+  <Card title="Advanced search" icon="magnifying-glass">
+    Filter by name, description, author, and tags simultaneously
+  </Card>
+  <Card title="Persistent sessions" icon="lock">
+    Auth cookies stored locally — no need to log in on every launch
+  </Card>
+  <Card title="Single executable" icon="box">
+    One binary containing all three modules with smart auto-transitions
+  </Card>
+  <Card title="2FA support" icon="shield-check">
+    Full two-factor authentication support for VRChat accounts
+  </Card>
+  <Card title="Direct equip" icon="wand-magic-sparkles">
+    Select and equip avatars directly without opening VRChat
+  </Card>
+</CardGroup>
+
+## Technology
+
+Built with:
+
+- **[eframe/egui](https://github.com/emilk/egui)** — Immediate-mode GUI framework in Rust
+- **[reqwest](https://github.com/seanmonstar/reqwest)** — Async-capable HTTP client (blocking mode)
+- **[serde / serde_json](https://serde.rs/)** — JSON serialization and deserialization
+- **[flume](https://github.com/zesterer/flume)** — Channel-based communication between threads
+- **[image](https://github.com/image-rs/image)** — Image decoding for avatar thumbnails
+
+<Note>
+  This project is not affiliated with Prismic (the headless CMS) or VRChat. "Prismic" in this context refers to the community avatar database at prismic.net.
+</Note>

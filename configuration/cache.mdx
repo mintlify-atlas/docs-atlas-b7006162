@@ -1,0 +1,88 @@
+---
+title: "Cache configuration"
+description: "How the app stores and manages downloaded avatar databases."
+---
+
+The app stores all downloaded and processed avatar data in a `cache/` directory. This directory is created automatically relative to the executable location when the database downloader runs for the first time.
+
+## Cache directory location
+
+```
+cache/                        # relative to the executable
+├── main_database.json        # processed PC avatar data
+├── aux_database.json         # processed Quest + iOS avatar data
+└── avatar_entries.ndjson     # streaming NDJSON for the avatar browser
+```
+
+## Cached files
+
+### `cache/main_database.json`
+
+Contains the fully processed PC avatar dataset in `AvatarData` JSON format. This file is loaded at startup to populate the avatar browser.
+
+### `cache/aux_database.json`
+
+Contains the processed Quest and iOS avatar dataset in `AvatarData` JSON format. Entries are cross-referenced against the main database to set the `quest` and `ios` flags on each avatar.
+
+### `cache/avatar_entries.ndjson`
+
+A newline-delimited JSON (NDJSON) file written by the database downloader. The avatar browser reads entries from this file one line at a time, which allows streaming reads without loading the full database into memory.
+
+<Note>
+  NDJSON format means each line is a complete, standalone JSON object. The avatar browser pages through this file sequentially, keeping memory usage low regardless of database size.
+</Note>
+
+## AvatarData JSON schema
+
+Both `main_database.json` and `aux_database.json` use the following structure:
+
+```json
+{
+  "avatar_count": 150000,
+  "author_count": 45000,
+  "last_update": "2024-01-15T10:30:00Z",
+  "entries": [
+    {
+      "name": "Avatar Name",
+      "author": "Author Name",
+      "description": "Avatar description",
+      "avatar_id": "avtr_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+      "tags": ["tag1", "tag2"],
+      "quest": false,
+      "ios": false
+    }
+  ]
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `avatar_count` | integer | Total number of avatars in the source database |
+| `author_count` | integer | Number of unique authors across all entries |
+| `last_update` | string | ISO 8601 date extracted from the source database header |
+| `entries` | array | List of processed avatar objects |
+| `entries[].name` | string | Avatar display name |
+| `entries[].author` | string | Avatar creator name |
+| `entries[].description` | string | Avatar description text |
+| `entries[].avatar_id` | string | VRChat avatar ID in `avtr_` format |
+| `entries[].tags` | array | List of tags associated with the avatar |
+| `entries[].quest` | boolean | Whether the avatar has a Quest-compatible build |
+| `entries[].ios` | boolean | Whether the avatar has an iOS-compatible build |
+
+## Cache invalidation
+
+The app tracks the upstream source version using a `CacheMeta` structure stored alongside the cache. It records the `gist_version` from the GitHub Gist that provides the database. On each launch, the app fetches the current Gist version and compares it to the cached value — a re-download only happens when the version has changed.
+
+This means the cache remains valid across launches until the upstream database is updated.
+
+## Forcing a re-download
+
+To force the app to re-download and reprocess the full database, delete the `cache/` directory and relaunch the app:
+
+```bash
+rm -rf cache/
+```
+
+<Warning>
+  Deleting the `cache/` directory requires a full re-download of all avatar databases. Depending on your connection speed and the current database size, this can take several minutes.
+</Warning>

@@ -1,0 +1,118 @@
+---
+title: "Building from source"
+description: "How to compile Prismic's Avatar Search App in release and development modes."
+---
+
+## Prerequisites
+
+Before building, make sure you have the required toolchain and platform build tools installed.
+
+### Rust toolchain
+
+Install Rust via [rustup](https://rustup.rs/):
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Rustup installs `rustc`, `cargo`, and the standard library. It also manages toolchain updates.
+
+### Platform build tools
+
+<Tabs>
+  <Tab title="Windows">
+    Install Visual Studio Build Tools with the **C++ build tools** component:
+
+    ```bash
+    winget install Microsoft.VisualStudio.2022.BuildTools
+    ```
+
+    Alternatively, install [Visual Studio Community](https://visualstudio.microsoft.com/vs/community/) and select the **Desktop development with C++** workload during setup.
+  </Tab>
+  <Tab title="Linux">
+    Install the C compiler, pkg-config, and OpenSSL development headers for your distribution:
+
+    ```bash
+    # Ubuntu/Debian
+    sudo apt update && sudo apt install build-essential pkg-config libssl-dev
+
+    # Fedora
+    sudo dnf install gcc gcc-c++ pkg-config openssl-devel
+
+    # Arch Linux
+    sudo pacman -S base-devel pkg-config openssl
+    ```
+  </Tab>
+  <Tab title="macOS">
+    Install the Xcode Command Line Tools:
+
+    ```bash
+    xcode-select --install
+    ```
+
+    This provides `clang`, `make`, and the required system libraries.
+  </Tab>
+</Tabs>
+
+## Build commands
+
+Run all commands from the `prismic_avatar_search/` directory.
+
+```bash
+# Release build (recommended for use)
+cargo build --release
+
+# Development build (faster compile, less optimization)
+cargo build
+
+# Build and run immediately
+cargo run --release
+cargo run
+```
+
+<Tip>
+  Release builds are significantly faster at runtime. The development build skips most compiler optimizations, so the resulting binary can be noticeably slower for CPU-intensive operations like searching and database processing.
+</Tip>
+
+## Output binary location
+
+After a successful build, the compiled binary is placed in the `target/` directory:
+
+| Platform | Path |
+|---|---|
+| Windows | `target\release\prismic_avatar_search.exe` |
+| Linux | `target/release/prismic_avatar_search` |
+| macOS | `target/release/prismic_avatar_search` |
+
+<Note>
+  The binary is self-contained. No runtime dependencies need to be installed separately — all libraries are statically linked or bundled during compilation.
+</Note>
+
+## Toolchain maintenance
+
+```bash
+rustup update   # update the Rust compiler and standard library
+cargo clean     # clear the build cache (forces a full rebuild)
+```
+
+Run `rustup update` periodically to stay on the latest stable release. Run `cargo clean` if you encounter stale build artifacts causing unexpected errors.
+
+## Debug logging
+
+Set the `RUST_LOG` environment variable to enable verbose logging:
+
+```bash
+# Linux/macOS
+RUST_LOG=debug cargo run --release
+export RUST_LOG=debug  # persist for the session
+
+# Windows (Command Prompt)
+set RUST_LOG=debug
+cargo run --release
+
+# Windows (PowerShell)
+$env:RUST_LOG = "debug"
+cargo run --release
+```
+
+Log output is written to stderr and includes HTTP requests, file operations, and worker thread messages.

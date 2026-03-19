@@ -1,0 +1,44 @@
+---
+title: "Configuration overview"
+description: "All configuration files and environment variables for Prismic's Avatar Search App."
+---
+
+The app uses two auto-created artifacts for configuration: a `cache/` directory for downloaded avatar data and a `config.json` file for authentication state. You do not need to create either manually — the app generates them on first run.
+
+<Tip>
+  Both `cache/` and `config.json` are created automatically the first time you run the app. No manual setup is required.
+</Tip>
+
+## Configuration artifacts
+
+<CardGroup cols={2}>
+  <Card title="Cache directory" icon="database" href="/configuration/cache">
+    Stores downloaded and processed avatar databases. Auto-created at `cache/` relative to the executable.
+  </Card>
+  <Card title="Auth configuration" icon="lock" href="/configuration/auth-config">
+    Stores your VRChat authentication state. Auto-created at `config.json` relative to the executable.
+  </Card>
+</CardGroup>
+
+## Environment variables
+
+| Variable | Description | Example values |
+|----------|-------------|----------------|
+| `RUST_LOG` | Controls the logging level for the application | `debug`, `info`, `warn`, `error` |
+
+Set `RUST_LOG` before launching the app:
+
+```bash
+RUST_LOG=debug ./prismic-avatar-search
+```
+
+## Window settings
+
+The app launches with the following default window dimensions, defined in `main.rs`:
+
+| Setting | Value |
+|---------|-------|
+| Default size | 1200 × 800 px |
+| Minimum size | 800 × 600 px |
+
+The window is resizable down to the minimum size. These values are not user-configurable at runtime.

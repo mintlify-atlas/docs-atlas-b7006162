@@ -1,0 +1,113 @@
+---
+title: "Avatar browser"
+description: "Browse, search, and manage VRChat avatars with the integrated avatar browser."
+---
+
+The avatar browser is the main interface for exploring the avatar database. It streams avatars from a local NDJSON cache file, renders them in a responsive card grid, and lets you equip avatars directly via the VRChat API.
+
+<CardGroup cols={2}>
+  <Card title="Search" icon="magnifying-glass">
+    Filter by avatar name, author, and description simultaneously with case-insensitive matching.
+  </Card>
+  <Card title="Platform filtering" icon="filter">
+    Toggle PC, Quest, and iOS filters independently to find cross-platform avatars.
+  </Card>
+  <Card title="Async image loading" icon="image">
+    Thumbnail images are fetched concurrently by 4 worker threads with a 256-texture LRU cache.
+  </Card>
+  <Card title="Equip avatars" icon="shirt">
+    Wear any avatar directly from the browser without opening the VRChat website.
+  </Card>
+</CardGroup>
+
+## Loading flow
+
+On startup, the browser opens `cache/avatar_entries.ndjson` and streams it line by line. Each line is a single JSON-serialized `AvatarEntry` object (newline-delimited JSON). The file is produced by the [database downloader](/features/database-management).
+
+The file path is hardcoded as `cache/avatar_entries.ndjson` relative to the working directory. If the file does not exist, the browser displays an error prompting you to run the downloader first.
+
+## Avatar entry fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | `String` | Avatar display name |
+| `author` | `String` | Creator's VRChat display name |
+| `description` | `String` | Avatar description |
+| `avatar_id` | `String` | Full VRChat avatar ID (`avtr_...`) |
+| `platforms` | `Vec<String>` | Normalized platform list: `["PC"]`, `["PC", "Quest"]`, etc. |
+| `quest` | `bool` | Raw Quest flag from the database |
+| `ios` | `bool` | Raw iOS flag from the database |
+
+The `platforms` field is derived from `quest` and `ios` at load time: all avatars include `"PC"` by default, with `"Quest"` and `"iOS"` appended as appropriate.
+
+## Search
+
+The browser provides three independent search fields — **avatar name**, **author name**, and **description** — all evaluated simultaneously. Matching is case-insensitive substring search across all three fields at once. An avatar must satisfy every non-empty search field to appear in results.
+
+Filters are applied by pressing Enter in any search field or clicking **Apply Filters**. The browser re-scans the full NDJSON file from the beginning to count all matching entries before loading the first page.
+
+<Warning>
+  Applying a search filter or switching pages requires a full sequential scan of `avatar_entries.ndjson`. On large databases this causes an approximately 2-second UI freeze. An async fix is planned.
+</Warning>
+
+## Platform filtering
+
+Three checkboxes — **PC**, **Quest**, and **iOS** — act as inclusion filters. When a platform checkbox is enabled, only avatars with that platform in their `platforms` list are shown. Multiple platform filters can be active at the same time, requiring an avatar to match all of them.
+
+## Grid layout and pagination
+
+Avatars are arranged in a responsive grid that fills the available window width. Column count is calculated dynamically based on the card width:
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `CARD_WIDTH` | `240.0` px | Fixed width of each avatar card |
+| `CARD_GAP` | `12.0` px | Spacing between cards |
+| `CARD_IMAGE_WIDTH` | `140.0` px | Thumbnail image width |
+| `CARD_IMAGE_HEIGHT` | `105.0` px | Thumbnail image height (4:3 ratio) |
+| `PAGE_SIZE` | `200` | Avatars loaded per page |
+
+<Note>
+  Each page shows up to 200 avatars. Use the **Previous** and **Next** buttons in the toolbar to navigate between pages. The current page and total page count are displayed in the status bar.
+</Note>
+
+## Image loading
+
+Thumbnail images are fetched asynchronously from the VRChat API by a pool of background threads:
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `WORKER_COUNT` | `4` | Number of concurrent image-fetching threads |
+| `MAX_PENDING` | `48` | Maximum number of in-flight image requests at once |
+| `MAX_TEXTURE_CACHE` | `256` | Maximum number of decoded textures kept in memory |
+
+When the texture cache reaches 256 entries, the oldest textures are evicted (LRU order) to free GPU memory. Images are fetched via `GET /avatars/{id}` to retrieve the `imageUrl` or `thumbnailImageUrl`, then downloaded and decoded to RGBA8 before being uploaded as egui textures.
+
+Avatars that have been deleted, set to private, or removed from the VRChat platform are shown with a red `(Removed)` overlay instead of a thumbnail.
+
+## Avatar details panel
+
+Each avatar card displays:
+
+- Thumbnail image (140×105 px, 4:3)
+- Platform badge(s): **PC** (green), **Quest** (orange), **iOS** (blue)
+- Avatar name (bold)
+- Author name
+- Description (italic, small)
+
+Tags are stored in the underlying `AvatarEntry` but are not currently shown in the card view.
+
+## Actions
+
+Each card exposes two action buttons:
+
+**Open Web** — opens `https://vrchat.com/home/avatar/{avatar_id}` in the system browser. Disabled for removed avatars.
+
+**Wear** — equips the avatar on your VRChat account by calling `PUT /avatars/{id}/select`. Requires an active login session. After equipping, the current avatar panel in the toolbar is refreshed automatically. Disabled for removed avatars.
+
+## VRChat API calls
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `GET` | `/auth/user` | Retrieve the currently equipped avatar ID on startup and after equipping |
+| `GET` | `/avatars/{id}` | Fetch avatar metadata and thumbnail URL for image loading |
+| `PUT` | `/avatars/{id}/select` | Equip an avatar |
