@@ -1,0 +1,65 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Prismic's Avatar Search App",
+  "projectDescription": "A high-performance Rust desktop application for browsing, searching, and managing VRChat avatars with integrated database downloading and authentication.",
+  "theme": "palm",
+  "primaryColor": "#7C3AED",
+  "lightColor": "#A78BFA",
+  "darkColor": "#4C1D95",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "installation"]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/database-management",
+              "features/authentication",
+              "features/avatar-browser"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": ["configuration/overview", "configuration/cache", "configuration/auth-config"]
+          },
+          {
+            "group": "Development",
+            "pages": ["development/building", "development/contributing", "development/architecture"]
+          },
+          {
+            "group": "Help",
+            "pages": ["troubleshooting", "known-issues", "performance"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Smart database initialization with automatic download of PC, Quest, and iOS avatar databases",
+    "VRChat authentication with 2FA support and persistent session cookies",
+    "Advanced avatar browser with search by name, description, author, and tags",
+    "Platform filtering for PC, Quest, and iOS avatars",
+    "Visual avatar grid with images, metadata, and direct VRChat website links",
+    "10x+ performance improvement over the original Python implementation",
+    "Single unified executable combining all three modules",
+    "Automatic setup flow with smart module transitions"
+  ],
+  "publicApiSurface": [
+    "cargo run --release (launch application)",
+    "cargo build --release (compile executable)",
+    "cache/main_database.json (PC avatar database)",
+    "cache/aux_database.json (Quest/iOS avatar database)",
+    "cache/avatar_entries.ndjson (processed avatar stream)",
+    "config.json (authentication configuration)",
+    "RUST_LOG=debug (debug logging environment variable)",
+    "UnifiedAvatarManager (main application struct)",
+    "AvatarBrowserApp (avatar browser GUI module)",
+    "DatabaseDownloader (database download and processing module)",
+    "LoginApp (VRChat authentication module)"
+  ]
+}
