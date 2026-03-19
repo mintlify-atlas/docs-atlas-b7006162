@@ -76,9 +76,17 @@ The session state is persisted in `config.json` in the application directory:
 
 When "Remember me" is checked, `auth_cookie` and `user_id` are written to `config.json` after every successful login or 2FA verification. When unchecked, both fields are cleared from the file — even if a previous session was stored.
 
-## Logout
+## Ending a session
 
-Logging out clears `auth_cookie` and `user_id` from `config.json` and sets `remember_me` to `false`. The VRChat API logout endpoint (`DELETE /auth/user/logout`) is not currently called — the session is abandoned client-side only.
+The app does not have an explicit logout button. To end your session:
+
+- **Disable "Remember me"**: If you log in without "Remember me" checked, the auth cookie and user ID are cleared from `config.json` when a new `LoginSuccess` response is received. The fields are wiped as part of the `persist_login` call.
+- **Delete `config.json`**: Remove the file to force the login screen on next launch.
+- **Clear `auth_cookie`**: Edit `config.json` and set `auth_cookie` to an empty string.
+
+<Note>
+  The VRChat API logout endpoint (`DELETE /auth/user/logout`) is not called by the app. The session is abandoned client-side only — the cookie may remain valid on VRChat's servers until it expires naturally.
+</Note>
 
 ## API endpoints reference
 
@@ -87,4 +95,3 @@ Logging out clears `auth_cookie` and `user_id` from `config.json` and sets `reme
 | `GET` | `/auth/user` | Login with Basic Auth; also used to verify an existing cookie |
 | `POST` | `/auth/twofactorauth/totp/verify` | Verify a TOTP 2FA code |
 | `POST` | `/auth/twofactorauth/emailotp/verify` | Verify an email OTP code |
-| `DELETE` | `/auth/user/logout` | Logout (defined in VRChat API; not currently called by the app) |

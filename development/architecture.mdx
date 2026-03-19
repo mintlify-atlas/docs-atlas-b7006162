@@ -81,7 +81,7 @@ The avatar browser manages its own internal channels for image fetching workers 
 ## Avatar browser data flow
 
 1. `cache/avatar_entries.ndjson` is opened and read line-by-line using `BufReader`, keeping memory usage low even for large databases.
-2. Search filters (name, description, author, tags, platform) are applied in-memory to the loaded entries.
+2. Search filters (name, description, author, and platform) are applied in-memory to the loaded entries. Tag search is not yet implemented.
 3. Results are paginated at `PAGE_SIZE = 200` avatars per page.
 4. Avatar thumbnail images are fetched asynchronously by the image loader pool and stored in a `HashMap<String, TextureHandle>` that is capped at `MAX_TEXTURE_CACHE = 256` entries.
 

@@ -60,7 +60,7 @@ You need the Rust toolchain installed before you can build the app. If you alrea
   <Step title="Complete the first-launch setup">
     The app guides you through a three-step initialization flow automatically:
 
-    1. **Database Downloader** — Detects that `cache/main_database.json` and `cache/aux_database.json` are missing and downloads them. Progress is shown in the UI.
+    1. **Database Downloader** — Detects that the avatar databases are missing and downloads them. Downloads all three platform databases (PC, Quest, iOS) and writes the processed output to `cache/avatar_entries.ndjson`. Progress is shown in the UI.
     2. **Login** — Once the databases are ready, the app transitions to the login screen. Enter your VRChat credentials. 2FA is supported.
     3. **Avatar Browser** — After a successful login, the app saves an auth cookie to `config.json` and opens the avatar browser. You will not need to log in again unless the cookie expires.
   </Step>
@@ -70,7 +70,7 @@ You need the Rust toolchain installed before you can build the app. If you alrea
 
 When the app starts, `UnifiedAvatarManager` calls `determine_initial_state()` to check what setup steps remain:
 
-- If `cache/main_database.json` or `cache/aux_database.json` is missing, the **Database Downloader** module starts automatically.
+- If the database cache files are missing, the **Database Downloader** module starts automatically.
 - If the databases exist but `config.json` contains no `auth_cookie`, the **Login** module starts automatically.
 - If both conditions are satisfied, the app opens directly in the **Avatar Browser**.
 

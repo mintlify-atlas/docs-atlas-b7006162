@@ -42,7 +42,11 @@ The `platforms` field is derived from `quest` and `ios` at load time: all avatar
 
 ## Search
 
-The browser provides three independent search fields — **avatar name**, **author name**, and **description** — all evaluated simultaneously. Matching is case-insensitive substring search across all three fields at once. An avatar must satisfy every non-empty search field to appear in results.
+The browser provides three independent search fields — **avatar name**, **author name**, and **description** — all evaluated simultaneously. Matching is case-insensitive substring search. An avatar must satisfy every non-empty search field to appear in results.
+
+<Note>
+  Tag search is not currently implemented. The `tags` field is stored in each entry but is not included in the search filter. Tag-based filtering is planned for a future release.
+</Note>
 
 Filters are applied by pressing Enter in any search field or clicking **Apply Filters**. The browser re-scans the full NDJSON file from the beginning to count all matching entries before loading the first page.
 

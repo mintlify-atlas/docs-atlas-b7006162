@@ -9,65 +9,81 @@ The app stores all downloaded and processed avatar data in a `cache/` directory.
 
 ```
 cache/                        # relative to the executable
-├── main_database.json        # processed PC avatar data
-├── aux_database.json         # processed Quest + iOS avatar data
-└── avatar_entries.ndjson     # streaming NDJSON for the avatar browser
+├── avatar_entries.ndjson     # streaming NDJSON for the avatar browser
+├── avatar_data.json          # aggregate statistics (avatar/author counts, last update)
+└── cache_meta.json           # gist version hash for cache invalidation
 ```
 
 ## Cached files
 
-### `cache/main_database.json`
-
-Contains the fully processed PC avatar dataset in `AvatarData` JSON format. This file is loaded at startup to populate the avatar browser.
-
-### `cache/aux_database.json`
-
-Contains the processed Quest and iOS avatar dataset in `AvatarData` JSON format. Entries are cross-referenced against the main database to set the `quest` and `ios` flags on each avatar.
-
 ### `cache/avatar_entries.ndjson`
 
-A newline-delimited JSON (NDJSON) file written by the database downloader. The avatar browser reads entries from this file one line at a time, which allows streaming reads without loading the full database into memory.
+The primary output of the database downloader. A newline-delimited JSON (NDJSON) file where each line is a single JSON-serialized `AvatarEntry`. The avatar browser reads this file line-by-line using a `BufReader`, which allows streaming reads without loading the entire database into memory.
 
 <Note>
   NDJSON format means each line is a complete, standalone JSON object. The avatar browser pages through this file sequentially, keeping memory usage low regardless of database size.
 </Note>
 
-## AvatarData JSON schema
+### `cache/avatar_data.json`
 
-Both `main_database.json` and `aux_database.json` use the following structure:
+Contains aggregate database statistics in `AvatarData` format. The `entries` array is empty in this file — all avatar records live in `avatar_entries.ndjson`.
+
+### `cache/cache_meta.json`
+
+Stores the gist commit version hash and the timestamp when the cache was last written. Used for cache invalidation on subsequent launches.
+
+```json
+{
+  "gist_version": "abc123def456...",
+  "saved_at": "2024-01-15T10:30:00Z"
+}
+```
+
+## AvatarData statistics schema
+
+`cache/avatar_data.json` uses the following structure:
 
 ```json
 {
   "avatar_count": 150000,
   "author_count": 45000,
-  "last_update": "2024-01-15T10:30:00Z",
-  "entries": [
-    {
-      "name": "Avatar Name",
-      "author": "Author Name",
-      "description": "Avatar description",
-      "avatar_id": "avtr_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-      "tags": ["tag1", "tag2"],
-      "quest": false,
-      "ios": false
-    }
-  ]
+  "last_update": "2024-01-15",
+  "entries": []
 }
 ```
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `avatar_count` | integer | Total number of avatars in the source database |
-| `author_count` | integer | Number of unique authors across all entries |
-| `last_update` | string | ISO 8601 date extracted from the source database header |
-| `entries` | array | List of processed avatar objects |
-| `entries[].name` | string | Avatar display name |
-| `entries[].author` | string | Avatar creator name |
-| `entries[].description` | string | Avatar description text |
-| `entries[].avatar_id` | string | VRChat avatar ID in `avtr_` format |
-| `entries[].tags` | array | List of tags associated with the avatar |
-| `entries[].quest` | boolean | Whether the avatar has a Quest-compatible build |
-| `entries[].ios` | boolean | Whether the avatar has an iOS-compatible build |
+| `avatar_count` | integer | Total avatar count from the source database file header |
+| `author_count` | integer | Unique author count, computed during processing |
+| `last_update` | string | Database date decoded from the packed 2-byte file header field (`YYYY-MM-DD`) |
+| `entries` | array | Always empty in this file — avatar records are stored in `avatar_entries.ndjson` |
+
+## AvatarEntry NDJSON schema
+
+Each line in `avatar_entries.ndjson` is one `AvatarEntry` object:
+
+```json
+{
+  "name": "Avatar Name",
+  "author": "Author Name",
+  "description": "Avatar description",
+  "avatar_id": "avtr_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+  "tags": ["tag1", "tag2"],
+  "quest": false,
+  "ios": false
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | string | Avatar display name |
+| `author` | string | Avatar creator name |
+| `description` | string | Avatar description text |
+| `avatar_id` | string | VRChat avatar ID in `avtr_` format |
+| `tags` | array | Tags extracted from the third tab-separated field in the database |
+| `quest` | boolean | Whether the avatar has a Quest-compatible build |
+| `ios` | boolean | Whether the avatar has an iOS-compatible build |
 
 ## Cache invalidation
 
